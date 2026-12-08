@@ -2,29 +2,40 @@
 
 משחק דפדפן: מוצג גרף נרות יפניים מדומה שנקטע באמצע, והשחקן מנחש אם ההמשך עולה או יורד. יש ניקוד ולוח מובילים משותף ב-Firebase.
 
-> סטטוס: המשחק מומש ונבדק (כללים 23/23, משחק מלא מול אמולטור במחשב ובנייד). נשאר: חיבור ל-Firebase ופרסום, לפי `docs/מדריך-פריסה.md`.
+- 🎮 **למשחק החי:** https://up-down-game-33f04.web.app
+- 💻 **מאגר GitHub:** https://github.com/Yair-fr/up-down-game
 
-## איך מתחילים
-1. **לפרסם:** `docs/מדריך-פריסה.md` (צעד אחר צעד, הכול בדפדפן).
-2. **לשתף ב-Padlet:** `docs/פוסט-padlet-ומשוב.md`.
-3. **לפתח הלאה:** `CLAUDE.md`.
+> סטטוס: ✓ מחובר ל-Firebase (Auth אנונימי + Firestore + Rules), פרוס ב-Hosting, ועם פריסה אוטומטית ב-GitHub Actions.
+
+## תצוגה מהירה
+
+![מהלך משחק Up/Down](docs/assets/gameplay.gif)
+
+![מסך המשחק – גרף נרות ונקודת ניחוש](docs/assets/gameplay.jpg)
+
+## מסמכים וקישורים במאגר
+1. **תכנון ודרישות:** [PRD.md](PRD.md)
+2. **כללי אבטחה:** [firestore.rules](firestore.rules) · [הסבר-כללים.md](docs/הסבר-כללים.md)
+3. **מדריך פריסה:** [מדריך-פריסה.md](docs/מדריך-פריסה.md)
+4. **פוסט ל-Padlet ומשוב:** [פוסט-padlet-ומשוב.md](docs/פוסט-padlet-ומשוב.md)
+5. **הנחיות פיתוח לסוכן:** [CLAUDE.md](CLAUDE.md)
 
 ## מבנה התיקייה (= שורש המאגר ב-GitHub)
 
 | נתיב | מה זה | סטטוס |
 |---|---|---|
-| `README.md` | המסמך הזה: אינדקס ותיאור הפרויקט | ✓ |
+| `README.md` | המסמך הזה: אינדקס, קישורים ותיאור הפרויקט | ✓ |
 | `PRD.md` | מסמך התכנון (שלב ב׳ במטלה). **מקור האמת לחוקים ולמסכים** | ✓ מאושר (1.0) |
 | `CLAUDE.md` | הנחיות קבועות לסוכן | ✓ |
 | `firestore.rules` | Security Rules. **מקור האמת לחוזה הנתונים** | ✓ 23/23 באמולטור |
-| `firebase.json`, `.firebaserc` | הגדרות Hosting, Firestore ואמולטורים. ב-`.firebaserc` צריך להחליף `REPLACE_ME` ב-Project ID | ✓ |
+| `firebase.json`, `.firebaserc` | הגדרות Hosting, Firestore ואמולטורים לפרויקט `up-down-game-33f04` | ✓ |
 | `public/` | קובצי המשחק שמתפרסמים ב-Hosting (`index.html`, `app.js`, `game.js`, `chart.js`, `charts.js`, `sound.js`, `firebase.js`, `style.css`) | ✓ |
-| `public/firebase-config.js` | הקונפיג של פרויקט ה-Firebase. **צריך למלא** (שלב 4 במדריך). עד אז המשחק עובד בלי לוח מובילים | ○ למלא |
+| `public/firebase-config.js` | הקונפיג של פרויקט ה-Firebase (`up-down-game-33f04`) | ✓ |
 | `public/data/charts.json` | מאגר של 200 גרפים סינתטיים (נוצר אוטומטית, לא לערוך ידנית) | ✓ |
 | `tools/generate_charts.py` | המחולל של `charts.json` | ✓ |
 | `tests/firestore.rules.test.mjs` | בדיקות ל-Rules: `npm install && npm run test:rules` | ✓ |
 | `package.json` | כלי פיתוח בלבד (בדיקות, אמולטור). המשחק עצמו בלי build | ✓ |
-| `.github/workflows/deploy.yml` | פריסה אוטומטית ל-Hosting בכל push ל-main | ✓ (דורש secret, שלב 5 במדריך) |
+| `.github/workflows/deploy.yml` | פריסה אוטומטית ל-Hosting בכל push ל-main | ✓ |
 | `docs/מדריך-פריסה.md` | GitHub + Firebase + Hosting + גישה למרצה | ✓ |
 | `docs/פוסט-padlet-ומשוב.md` | טקסט לפוסט ותבנית משוב לעמיתים | ✓ |
 | `docs/הסבר-כללים.md` | הסבר בעברית ל-Security Rules | ✓ |
