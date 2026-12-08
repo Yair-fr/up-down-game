@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>Up/Down – נחשו את המשך הגרף</title>
+  <meta name="description" content="משחק דפדפן: גרף נרות נקטע באמצע. נחשו אם ההמשך עולה או יורד." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='8' width='6' height='16' fill='%2326a69a'/%3E%3Crect x='20' y='4' width='6' height='20' fill='%23ef5350'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="logo"><span class="up">Up</span>/<span class="down">Down</span></h1>
+    <button id="muteBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="השתקה">🔊</button>
+  </header>
+
+  <main>
+    <!-- ===== Welcome ===== -->
+    <section id="screen-welcome" class="screen active" aria-labelledby="welcomeTitle">
+      <h2 id="welcomeTitle">נחשו לאן הגרף ממשיך</h2>
+      <ol class="rules">
+        <li>תראו גרף נרות שנקטע באמצע.</li>
+        <li>לחצו <b class="up">⬆ UP</b> אם לדעתכם הוא ימשיך לעלות, או <b class="down">⬇ DOWN</b> אם ירד. במקלדת: חצים או W/S.</li>
+        <li>15 הנרות הבאים ייחשפו. ניחוש נכון = <b>100 נקודות</b>.</li>
+        <li>10 סבבים, עד 15 שניות לכל ניחוש. מקסימום 1000.</li>
+      </ol>
+      <p class="hint">טיפ: חפשו מגמה. הגרפים מדומים, אבל למגמות יש "זיכרון".</p>
+
+      <form id="nickForm" class="nick-form" novalidate>
+        <label for="nickInput">כינוי ללוח המובילים</label>
+        <input id="nickInput" name="nickname" autocomplete="off" maxlength="16" placeholder="למשל: Bull_42" />
+        <small id="nickNote" class="note">אל תשתמשו בשם אמיתי. הכינוי ננעל אחרי השמירה הראשונה.</small>
+        <small id="nickError" class="error" role="alert"></small>
+        <div class="row">
+          <button id="startBtn" class="btn primary" type="submit">התחל</button>
+          <button class="btn" type="button" data-goto="leaderboard">לוח מובילים</button>
+        </div>
+      </form>
+      <p id="onlineStatus" class="status"></p>
+    </section>
+
+    <!-- ===== Game ===== -->
+    <section id="screen-game" class="screen" aria-label="משחק">
+      <div class="hud">
+        <span>סבב <b id="hudRound">1</b>/10</span>
+        <span>ניקוד <b id="hudScore">0</b></span>
+        <span>רצף <b id="hudStreak">0</b></span>
+        <span class="timer" aria-label="זמן שנותר"><b id="hudTimer">15</b>s</span>
+      </div>
+      <div class="chart-wrap">
+        <div id="chart" class="chart" dir="ltr"></div>
+        <div id="flash" class="flash" aria-hidden="true"></div>
+        <div id="floatScore" class="float-score" aria-live="polite"></div>
+      </div>
+      <p class="disclaimer">גרף מדומה. לא נתוני שוק אמיתיים.</p>
+      <div class="controls">
+        <button id="upBtn" class="btn guess up-btn" type="button">⬆ UP</button>
+        <button id="downBtn" class="btn guess down-btn" type="button">⬇ DOWN</button>
+        <button id="nextBtn" class="btn primary next-btn" type="button" hidden>סבב הבא</button>
+      </div>
+    </section>
+
+    <!-- ===== Game over ===== -->
+    <section id="screen-over" class="screen" aria-labelledby="overTitle">
+      <h2 id="overTitle">סוף המשחק</h2>
+      <p class="big-score"><span id="finalScore">0</span><small>/1000</small></p>
+      <ul class="stats">
+        <li>ניחושים נכונים: <b id="finalCorrect">0</b>/10</li>
+        <li>הרצף הארוך: <b id="finalStreak">0</b></li>
+      </ul>
+      <p id="saveStatus" class="status"></p>
+      <div class="row">
+        <button id="againBtn" class="btn primary" type="button">שחק שוב</button>
+        <button class="btn" type="button" data-goto="leaderboard">לוח מובילים</button>
+      </div>
+    </section>
+
+    <!-- ===== Leaderboard ===== -->
+    <section id="screen-leaderboard" class="screen" aria-labelledby="lbTitle">
+      <h2 id="lbTitle">לוח מובילים</h2>
+      <ol id="lbList" class="lb"></ol>
+      <p id="lbStatus" class="status"></p>
+      <button class="btn" type="button" data-goto="welcome">חזרה</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    גרפים: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
+    (Apache-2.0, Copyright (c) 2026 TradingView, Inc.) · נשמרים רק כינוי ומזהה אנונימי.
+  </footer>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

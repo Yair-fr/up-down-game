@@ -1,0 +1,41 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, getDocs, collection, query, orderBy, limit, serverTimestamp, Timestamp, deleteDoc } from 'firebase/firestore';
+import { readFileSync } from 'fs';
+const env = await initializeTestEnvironment({ projectId: 'demo-rt', firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url),'utf8'), host:'127.0.0.1', port:8080 } });
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const alice = env.authenticatedContext('alice').firestore();
+const bob = env.authenticatedContext('bob').firestore();
+const anon = env.unauthenticatedContext().firestore();
+let pass=0, fail=0;
+async function t(name, p){ try{ await p; console.log('OK  ',name); pass++; }catch(e){ console.log('FAIL',name, e.message.slice(0,150)); fail++; } }
+async function startRun(db, uid){ await setDoc(doc(db,'runs',uid),{startedAt:serverTimestamp()}); return (await getDoc(doc(db,'runs',uid))).data().startedAt; }
+const S = (db,uid,o) => setDoc(doc(db,'scores',uid), o);
+
+await t('run: client-chosen startedAt rejected', assertFails(setDoc(doc(alice,'runs','alice'),{startedAt:Timestamp.fromMillis(Date.now()-600000)})));
+await t('run: other user run rejected', assertFails(setDoc(doc(alice,'runs','bob'),{startedAt:serverTimestamp()})));
+let st = await startRun(alice,'alice');
+await t('score: too fast (<2.5s) rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:0,runStartedAt:st,updatedAt:serverTimestamp()})));
+await sleep(3500);
+await t('score: impossible rate rejected (3 correct in ~3.5s)', assertFails(S(alice,'alice',{nickname:'יאיר',score:300,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: float rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:100.5,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: extra field rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:100,runStartedAt:st,updatedAt:serverTimestamp(),email:'x'})));
+await t('score: bad nickname rejected', assertFails(S(alice,'alice',{nickname:'<script>',score:100,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: 1-char nickname rejected', assertFails(S(alice,'alice',{nickname:'a',score:100,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: not multiple of 100 rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:150,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: above 1000 rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:1100,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: client updatedAt rejected', assertFails(S(alice,'alice',{nickname:'יאיר',score:100,runStartedAt:st,updatedAt:Timestamp.now()})));
+await t('score: write to other uid rejected', assertFails(S(alice,'bob',{nickname:'יאיר',score:100,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('score: Hebrew nickname, legit score accepted', assertSucceeds(S(alice,'alice',{nickname:'יאיר_1',score:100,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('update: same run resubmit rejected', assertFails(S(alice,'alice',{nickname:'יאיר_1',score:200,runStartedAt:st,updatedAt:serverTimestamp()})));
+let st2 = await startRun(alice,'alice'); await sleep(5500);
+await t('update: lower score rejected', assertFails(S(alice,'alice',{nickname:'יאיר_1',score:0,runStartedAt:st2,updatedAt:serverTimestamp()})));
+await t('update: nickname change rejected', assertFails(S(alice,'alice',{nickname:'אחר',score:200,runStartedAt:st2,updatedAt:serverTimestamp()})));
+await t('update: old run timestamp rejected', assertFails(S(alice,'alice',{nickname:'יאיר_1',score:200,runStartedAt:st,updatedAt:serverTimestamp()})));
+await t('update: higher score new run accepted', assertSucceeds(S(alice,'alice',{nickname:'יאיר_1',score:200,runStartedAt:st2,updatedAt:serverTimestamp()})));
+await t('delete: rejected', assertFails(deleteDoc(doc(alice,'scores','alice'))));
+await t('read: unauthenticated leaderboard w/ limit OK', assertSucceeds(getDocs(query(collection(anon,'scores'),orderBy('score','desc'),limit(10)))));
+await t('read: list without limit rejected', assertFails(getDocs(collection(anon,'scores'))));
+await t('read: other user run private', assertFails(getDoc(doc(bob,'runs','alice'))));
+await t('score: no run doc rejected', assertFails(S(bob,'bob',{nickname:'bob',score:0,runStartedAt:st,updatedAt:serverTimestamp()})));
+console.log(`\n${pass} passed, ${fail} failed`);
+await env.cleanup(); process.exit(fail?1:0);

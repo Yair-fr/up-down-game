@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// =====================================================================
+// Leaderboard rules for an Anonymous-Auth browser game.
+// Collections:
+//   runs/{uid}    -> { startedAt }                       (private, 1 per user)
+//   scores/{uid}  -> { nickname, score, runStartedAt, updatedAt } (public)
+// Client flow:
+//   1. Game start : setDoc(runs/uid,   { startedAt: serverTimestamp() })
+//   2. Game over  : setDoc(scores/uid, { nickname, score,
+//                     runStartedAt: <startedAt read back from runs/uid>,
+//                     updatedAt: serverTimestamp() })
+//      Only write when score beats the stored best (rules reject otherwise).
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- tunables: Up/Down candlestick game ----------
+    // Scoring contract (must match PRD): a game = ROUNDS() charts,
+    // each correct guess = POINTS_PER_CORRECT(), no bonuses -> score in {0,100,...,1000}.
+    function ROUNDS()             { return 10; }
+    function POINTS_PER_CORRECT() { return 100; }
+    function MAX_SCORE()          { return ROUNDS() * POINTS_PER_CORRECT(); }  // 1000
+    function MIN_ROUND_MS()       { return 2500; }     // view chart + click + reveal animation
+    function MIN_GAME_MS()        { return 2500; }     // even a 0-score game takes >= 1 round
+    function MAX_GAME_MS()        { return 1800000; }  // run expires after 30 min
+
+    // ---------- helpers ----------
+    function signedIn()   { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function validNickname(n) {
+      // 2-16 chars: letters in any script (incl. Hebrew), digits, space, _ and -
+      return n is string
+          && n.size() >= 2 && n.size() <= 16
+          && n.matches('^[\\p{L}\\p{N} _-]+$');
+    }
+
+    function runOf(uid) {
+      return get(/databases/$(database)/documents/runs/$(uid)).data;
+    }
+
+    // Each correct guess needs at least MIN_ROUND_MS of server time since run start.
+    function plausible(uid, d) {
+      let run = runOf(uid);
+      let elapsedMs = request.time.toMillis() - run.startedAt.toMillis();
+      let correct = d.score / POINTS_PER_CORRECT();
+      return d.runStartedAt == run.startedAt
+          && elapsedMs >= MIN_GAME_MS()
+          && elapsedMs <= MAX_GAME_MS()
+          && correct * MIN_ROUND_MS() <= elapsedMs;
+    }
+
+    function validScoreDoc(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nickname', 'score', 'runStartedAt', 'updatedAt'])
+          && d.keys().hasAll (['nickname', 'score', 'runStartedAt', 'updatedAt'])
+          && validNickname(d.nickname)
+          && d.score is int && d.score >= 0 && d.score <= MAX_SCORE()
+          && d.score % POINTS_PER_CORRECT() == 0
+          && d.runStartedAt is timestamp
+          && d.updatedAt == request.time            // must use serverTimestamp()
+          && exists(/databases/$(database)/documents/runs/$(uid))
+          && plausible(uid, d);
+    }
+
+    // ---------- runs: private "game started" marker ----------
+    match /runs/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['startedAt'])
+          && request.resource.data.startedAt == request.time;   // server time only
+      allow delete: if false;
+    }
+
+    // ---------- scores: public leaderboard, owner-only writes ----------
+    match /scores/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;   // forces .limit() on queries
+
+      allow create: if isOwner(uid) && validScoreDoc(uid);
+
+      allow update: if isOwner(uid) && validScoreDoc(uid)
+          && request.resource.data.score > resource.data.score            // only improvements
+          && request.resource.data.runStartedAt != resource.data.runStartedAt // 1 submit per run
+          && request.resource.data.nickname == resource.data.nickname;    // nickname locked
+
+      allow delete: if false;
+    }
+
+    // Everything else is denied by default (no catch-all allow).
+  }
+}

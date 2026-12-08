@@ -1,0 +1,15 @@
+{
+  "name": "up-down-game",
+  "private": true,
+  "type": "module",
+  "description": "Up/Down candlestick guessing game. The game itself is static (public/) and needs no build; this file only serves the dev tooling.",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only firestore --project demo-rt \"node tests/firestore.rules.test.mjs\"",
+    "serve": "firebase emulators:start --only auth,firestore,hosting --project demo-updown"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^15.0.0"
+  }
+}
