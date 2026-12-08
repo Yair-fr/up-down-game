@@ -11,8 +11,6 @@
 
 ![מהלך משחק Up/Down](docs/assets/gameplay.gif)
 
-![מהלך משחק נוסף Up/Down](docs/assets/gameplay-2.gif)
-
 ![מסך המשחק – גרף נרות ונקודת ניחוש](docs/assets/gameplay.jpg)
 
 ## מסמכים וקישורים במאגר
