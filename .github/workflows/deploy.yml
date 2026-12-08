@@ -14,6 +14,8 @@ jobs:
       HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - name: Skip notice
         if: env.HAS_SA != 'true'
         run: echo "FIREBASE_SERVICE_ACCOUNT secret is not set yet - skipping deploy."
