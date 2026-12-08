@@ -5,10 +5,10 @@
 // כל עוד apiKey הוא "REPLACE_ME" המשחק עובד, אבל בלי לוח מובילים.
 // ============================================================
 export const firebaseConfig = {
-  apiKey: "REPLACE_ME",
-  authDomain: "REPLACE_ME.firebaseapp.com",
-  projectId: "REPLACE_ME",
-  storageBucket: "REPLACE_ME.appspot.com",
-  messagingSenderId: "REPLACE_ME",
-  appId: "REPLACE_ME"
+  apiKey: "AIzaSyC2S936V9E2v9EeeKS2fT4aNqPuqdrZUJ8",
+  authDomain: "up-down-game-33f04.firebaseapp.com",
+  projectId: "up-down-game-33f04",
+  storageBucket: "up-down-game-33f04.firebasestorage.app",
+  messagingSenderId: "539664076837",
+  appId: "1:539664076837:web:9d2af848759d9e0753efcc"
 };
