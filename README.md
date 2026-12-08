@@ -16,9 +16,7 @@
 ## מסמכים וקישורים במאגר
 1. **תכנון ודרישות:** [PRD.md](PRD.md)
 2. **כללי אבטחה:** [firestore.rules](firestore.rules) · [הסבר-כללים.md](docs/הסבר-כללים.md)
-3. **מדריך פריסה:** [מדריך-פריסה.md](docs/מדריך-פריסה.md)
-4. **פוסט ל-Padlet ומשוב:** [פוסט-padlet-ומשוב.md](docs/פוסט-padlet-ומשוב.md)
-5. **הנחיות פיתוח לסוכן:** [CLAUDE.md](CLAUDE.md)
+3. **הנחיות פיתוח לסוכן:** [CLAUDE.md](CLAUDE.md)
 
 ## מבנה התיקייה (= שורש המאגר ב-GitHub)
 
@@ -36,8 +34,6 @@
 | `tests/firestore.rules.test.mjs` | בדיקות ל-Rules: `npm install && npm run test:rules` | ✓ |
 | `package.json` | כלי פיתוח בלבד (בדיקות, אמולטור). המשחק עצמו בלי build | ✓ |
 | `.github/workflows/deploy.yml` | פריסה אוטומטית ל-Hosting בכל push ל-main | ✓ |
-| `docs/מדריך-פריסה.md` | GitHub + Firebase + Hosting + גישה למרצה | ✓ |
-| `docs/פוסט-padlet-ומשוב.md` | טקסט לפוסט ותבנית משוב לעמיתים | ✓ |
 | `docs/הסבר-כללים.md` | הסבר בעברית ל-Security Rules | ✓ |
 
 קבצים שנמצאים מחוץ לתיקייה הזו: הוראות המטלה ב-`../מטלה-צאטבוטים משחק קלוד/הוראות.txt`.

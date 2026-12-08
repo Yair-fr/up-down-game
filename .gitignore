@@ -8,3 +8,6 @@ firebase-debug.*.log
 # never commit service-account keys
 *serviceAccount*.json
 *-sa.json
+# local-only course/setup notes
+docs/מדריך-פריסה.md
+docs/פוסט-padlet-ומשוב.md
