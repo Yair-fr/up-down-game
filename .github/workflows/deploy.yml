@@ -1,20 +1,25 @@
+# Deploys public/ to Firebase Hosting (live channel) on every push to main.
+# Setup once: docs/מדריך-פריסה.md, step 5. Until the secret exists, the deploy step is skipped.
 name: Deploy to Firebase Hosting
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@v4
-
+      - name: Skip notice
+        if: env.HAS_SA != 'true'
+        run: echo "FIREBASE_SERVICE_ACCOUNT secret is not set yet - skipping deploy."
       - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.HAS_SA == 'true'
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: up-down-game-33f04
